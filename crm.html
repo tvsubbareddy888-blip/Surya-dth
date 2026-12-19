@@ -370,42 +370,6 @@ td{padding:7px 9px;white-space:nowrap;}
 
 </head>
 <body>
-<style>
-html.crm-locked body > *:not(#crmLock){display:none !important}
-#crmLock{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;background:#0b1220;padding:16px}
-html.crm-locked #crmLock{display:flex}
-#crmLock .box{width:100%;max-width:320px;background:#111a2e;border:1px solid #243049;border-radius:14px;padding:24px;text-align:center;font-family:'Rajdhani',sans-serif;color:#e5e7eb}
-#crmLock input{width:100%;box-sizing:border-box;margin:14px 0 10px;padding:12px;border-radius:8px;border:1px solid #243049;background:#0b1220;color:#fff;font-size:18px;text-align:center;letter-spacing:4px}
-#crmLock button{width:100%;padding:12px;border:0;border-radius:8px;background:#f59e0b;color:#000;font-size:16px;font-weight:800;cursor:pointer}
-#crmLock .err{color:#f87171;font-size:13px;min-height:18px;margin-top:8px}
-</style>
-<div id="crmLock"><div class="box">
-  <div style="font-size:34px">&#128274;</div>
-  <div style="font-size:18px;font-weight:800;margin-top:6px">SURYA DTH CRM</div>
-  <div style="font-size:12px;color:#94a3b8;margin-top:4px">Admin PIN నమోదు చేయండి</div>
-  <input id="crmLockPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
-  <button id="crmLockBtn">Unlock</button>
-  <div class="err" id="crmLockErr"></div>
-</div></div>
-<script>
-(function(){
-  var H='aa2ffae2d7799907dd470b0abbca38280c9e3d59e6b69a841b5d6e4d90a00ce5', KEY='crm_gate_ok', TTL=12*3600*1000, de=document.documentElement;
-  function ok(){try{var t=parseInt(localStorage.getItem(KEY)||'0',10);return t&&Date.now()-t<TTL;}catch(e){return false;}}
-  if(ok())return;
-  de.classList.add('crm-locked');
-  async function sha(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
-  async function tryUnlock(){
-    var v=document.getElementById('crmLockPin').value.trim(),e=document.getElementById('crmLockErr');
-    if(!(window.crypto&&crypto.subtle)){e.textContent='Secure (https) link లో తెరవండి';return;}
-    if(await sha(v)===H){try{localStorage.setItem(KEY,String(Date.now()));}catch(x){}de.classList.remove('crm-locked');}
-    else{e.textContent='తప్పు PIN';document.getElementById('crmLockPin').value='';}
-  }
-  document.addEventListener('DOMContentLoaded',function(){
-    document.getElementById('crmLockBtn').onclick=tryUnlock;
-    document.getElementById('crmLockPin').addEventListener('keydown',function(ev){if(ev.key==='Enter')tryUnlock();});
-  });
-})();
-</script>
 <div class="ldr" id="ldr"></div>
 
 <header class="hdr">
