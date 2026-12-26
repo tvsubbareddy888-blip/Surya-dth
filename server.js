@@ -972,16 +972,24 @@ app.post('/renewalSync/save', async (req, res) => {
     
     // Cache update చేయి
     if((renewals||[]).length > 0) {
-      renewalCache = renewals.map(r => ({
-        vc: r.vc || '',
-        renewal: r.renewal || '',
-        status: r.status || '',
-        operator: r.operator || '',
-        updatedAt: new Date().toISOString()
-      }));
+      // MERGE by VC — partial scrape (ఉదా: 92 records) మిగతా records ని తొలగించకూడదు
+      const merged = new Map();
+      (renewalCache||[]).forEach(r => { if(r && r.vc) merged.set(r.vc, r); });
+      const nowIso = new Date().toISOString();
+      renewals.forEach(r => {
+        if(!r || !r.vc) return;
+        merged.set(r.vc, {
+          vc: r.vc || '',
+          renewal: r.renewal || '',
+          status: r.status || '',
+          operator: r.operator || '',
+          updatedAt: nowIso
+        });
+      });
+      renewalCache = Array.from(merged.values());
       renewalCacheTime = Date.now();
       saveFileCache(RENEWAL_CACHE_FILE, renewalCache);
-      console.log(`[RENEWAL SYNC SAVE] Cache updated: ${renewalCache.length} records`);
+      console.log(`[RENEWAL SYNC SAVE] Cache merged: +${renewals.length} incoming, total ${renewalCache.length} records`);
     }
     
     console.log(`[RENEWAL SYNC SAVE] ${saved}/${(renewals||[]).length} saved`);
